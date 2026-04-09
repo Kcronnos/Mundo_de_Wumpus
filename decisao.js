@@ -9,6 +9,7 @@ const decisao = function(mundo, arqueiro, qLinhas, qColunas){
     //verifica se achou o ouro e coloca na mochila
     if(blocoAtual.ouro){
         arqueiro.mochila = true;
+        blocoAtual.ouro = false;
         console.log("Pegou o ouro ✨");
     }
 

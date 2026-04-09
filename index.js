@@ -2,6 +2,7 @@ const readline = require("readline");
 const Arqueiro = require("./Arqueiro");
 const construirMundo = require("./construirMundo");
 const decisao = require("./decisao");
+const printMundo = require("./printMundo");
 
 const rl = readline.createInterface({
     input: process.stdin,
@@ -47,6 +48,7 @@ async function iniciarJogo() {
         // posição inicial
         arqueiro.memoria.push(mundo[0][0]);
         arqueiro.memoria.pushVisitados(mundo[0][0]);
+        printMundo(mundo, arqueiro, qLinhas, qColunas);
 
         //chama a função decisão para tomar a decisão dos passos
         while(arqueiro.estaVivo()) {
