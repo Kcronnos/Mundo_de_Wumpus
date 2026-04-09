@@ -1,9 +1,9 @@
 const Memoria = class{
     constructor(){
-        this.caminho = [];
-        this.prox = [];
-        this.visitados = [];
-        this.perigo = [];
+        this.caminho = [];//caminho que ele percorreu até agora
+        this.prox = [];//os proximos blocos a visitar
+        this.visitados = [];// blocos já visitados
+        this.perigo = [];// blocos perigosos
     }
 
     push(valor) {

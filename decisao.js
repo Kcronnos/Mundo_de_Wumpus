@@ -2,33 +2,39 @@ const printMundo = require("./printMundo");
 
 const decisao = function(mundo, arqueiro, qLinhas, qColunas){
 
+    //pega o blocoAtual que o arqueiro está
     let blocoAtual = arqueiro.memoria.topo();
     if (!blocoAtual) return; 
 
+    //verifica se achou o ouro e coloca na mochila
     if(blocoAtual.ouro){
         arqueiro.mochila = true;
         console.log("Pegou o ouro ✨");
     }
 
-    if(blocoAtual.fedor){
-        registrarPerigoWumpus(mundo, arqueiro, blocoAtual);
+    //se achou o ouro volta para o inicio
+    if(arqueiro.achouOuro()){
+        console.log("Pegou o ouro! Voltando...");
+        voltarInicio(arqueiro, mundo, qLinhas, qColunas);
+        return;
     }
 
+    //verifica se tem fedor e registra o perigo
+    if(blocoAtual.fedor){
+        registrarPerigoWumpus(mundo, arqueiro, blocoAtual, qLinhas, qColunas);
+    }
+
+    //verifica se tem vento e registra o perigo
     if(blocoAtual.vento){
-        registrarPerigoBuraco(mundo, arqueiro, blocoAtual);
+        registrarPerigoBuraco(mundo, arqueiro, blocoAtual, qLinhas, qColunas);
     }
 
     passo(arqueiro, mundo, qLinhas, qColunas);
 
+    //se tem wumpus ou buraco morre
     if(blocoAtual.wumpus || blocoAtual.buraco){
         arqueiro.vida = false;
         console.log("Morreu 💀");
-        return;
-    }
-
-    if(arqueiro.achouOuro()){
-        console.log("Pegou o ouro! Voltando...");
-        voltarInicio(arqueiro, mundo, qLinhas, qColunas);
         return;
     }
 
@@ -54,21 +60,39 @@ function passo(arqueiro, mundo, qLinhas, qColunas) {
     if (!atual) return;
 
     // adiciona vizinhos à fila, se ainda não estiverem na fila nem visitados
-    let vizinhos = getVizinhos(atual, mundo);
+    let vizinhos = getVizinhos(atual, mundo, qLinhas, qColunas);
     for (let v of vizinhos) {
         if (!arqueiro.memoria.prox.includes(v) && !jaVisitado(arqueiro.memoria, v)) {
             arqueiro.memoria.pushProx(v);
+            //adiciona a lista de perigo se for perigoso
             if (v.perigoW + v.perigoB >= 5 && !arqueiro.memoria.perigo.includes(v)) arqueiro.memoria.pushPerigo(v);
         }
     }
 
-    // olha o próximo destino na fila, sem remover ainda
+    // verifica se o proximo é perigoso e da preferencia aos seguros
+    let auxPerigo = [];
+    while(!arqueiro.memoria.estaVaziaProx() && naoEstaSeguro(arqueiro.memoria, arqueiro.memoria.prox[0])){
+        auxPerigo.push(arqueiro.memoria.prox.shift());
+    }
+
+    //ordena os perigosos em ordem crescente
+    if(auxPerigo.length > 1){
+        auxPerigo.sort((a, b) => {
+            return (a.perigoW + a.perigoB) - (b.perigoW + b.perigoB);
+        });
+    }
+
+    //devolve os perigosos a lista de proximo
+    while(auxPerigo.length > 0){
+        arqueiro.memoria.pushProx(auxPerigo.shift());
+    }
+
     let prox = arqueiro.memoria.prox[0];
     if (!prox) return;
 
-    // caso 1: destino é vizinho → anda
+    // caso 1: destino é vizinho: anda
     if (eVizinho(vizinhos, prox)) {
-        arqueiro.memoria.prox.shift(); // agora sim remove da fila
+        arqueiro.memoria.prox.shift(); //  remove da fila
         arqueiro.memoria.push(prox);       // adiciona ao caminho real
         arqueiro.memoria.pushVisitados(prox); // marca como visitado
 
@@ -77,7 +101,7 @@ function passo(arqueiro, mundo, qLinhas, qColunas) {
         return;
     }
 
-    // caso 2: destino não é vizinho → volta 1 passo
+    // caso 2: destino não é vizinho: volta 1 passo
     if (arqueiro.memoria.caminho.length > 1) {
         let voltou = arqueiro.memoria.pop();
         atual = arqueiro.memoria.topo();
@@ -89,7 +113,8 @@ function passo(arqueiro, mundo, qLinhas, qColunas) {
 
     // caso 3: chegou no início e ainda não é vizinho
     if(atual.linha === 0 && atual.coluna === 0){
-        while(!eVizinho(getVizinhos(atual, mundo), prox)){
+        //tenta achar a linha e coluna correspondente para ir até o prox
+        while(!eVizinho(getVizinhos(atual, mundo, qLinhas, qColunas), prox)){
             if(atual.coluna === prox.coluna){
                 arqueiro.memoria.push(mundo[atual.linha + 1][atual.coluna]);
                 atual = arqueiro.memoria.topo();
@@ -106,19 +131,23 @@ function passo(arqueiro, mundo, qLinhas, qColunas) {
 }
 
 // ===============================
-
+//ve se o arqueiro já visitou
 function jaVisitado(memoria, bloco) {
     return memoria.visitados.some(
         v => v.linha === bloco.linha && v.coluna === bloco.coluna
     );
 }
 
+// ===============================
+//ve se tem perigo no bloco
 function naoEstaSeguro(memoria, bloco) {
     return memoria.perigo.some(
         v => v.linha === bloco.linha && v.coluna === bloco.coluna
     );
 }
 
+// ===============================
+//ve se o bloco é vizinho
 function eVizinho(vizinho, bloco) {
     return vizinho.some(
         v => v.linha === bloco.linha && v.coluna === bloco.coluna
@@ -126,8 +155,8 @@ function eVizinho(vizinho, bloco) {
 }
 
 // ===============================
-
-function getVizinhos(pos, mundo) {
+//pega os vizinhos
+function getVizinhos(pos, mundo, qLinhas, qColunas) {
 
 	if (!pos) return [];
 
@@ -144,7 +173,7 @@ function getVizinhos(pos, mundo) {
         let x = pos.linha + dx;
         let y = pos.coluna + dy;
 
-        if (x >= 0 && x < 4 && y >= 0 && y < 4) {
+        if (x >= 0 && x < qLinhas && y >= 0 && y < qColunas) {
             vizinhos.push(mundo[x][y]);
         }
     }
@@ -153,9 +182,9 @@ function getVizinhos(pos, mundo) {
 }
 
 // ===============================
-
-function registrarPerigoWumpus(mundo, arqueiro, blocoAtual){
-    let vizinhos = getVizinhos(blocoAtual, mundo);
+//registra o perigo do wumpus e arriscar atirar
+function registrarPerigoWumpus(mundo, arqueiro, blocoAtual, qLinhas, qColunas){
+    let vizinhos = getVizinhos(blocoAtual, mundo, qLinhas, qColunas);
 
     for (let v of vizinhos){
         if(!jaVisitado(arqueiro.memoria, v)){
@@ -169,10 +198,10 @@ function registrarPerigoWumpus(mundo, arqueiro, blocoAtual){
                     v.perigoW = 0;
                     let vizinhosW = getVizinhos(v, mundo);
                     for(let vW of vizinhosW){
-                        vW.fedor = false;
+                        vW.fedor = false; //tira o fedor ao redor se matou o wumpus
                         let vizinhosFedor = getVizinhos(vW, mundo);
                         for(let vFedor of vizinhosFedor){
-                            vFedor.perigoW = 0;
+                            vFedor.perigoW = 0; // tira o perigo colocada ao redor dos blocos de fedor
                         }
                     }
                 }
@@ -181,8 +210,9 @@ function registrarPerigoWumpus(mundo, arqueiro, blocoAtual){
     }
 }
 
-function registrarPerigoBuraco(mundo, arqueiro, blocoAtual){
-    let vizinhos = getVizinhos(blocoAtual, mundo);
+//registra o perigo de buracos
+function registrarPerigoBuraco(mundo, arqueiro, blocoAtual, qLinhas, qColunas){
+    let vizinhos = getVizinhos(blocoAtual, mundo, qLinhas, qColunas);
 
     for (let v of vizinhos){
         if(!jaVisitado(arqueiro.memoria, v)){
