@@ -34,7 +34,7 @@ const decisao = function(mundo, arqueiro, qLinhas, qColunas){
 
 };
 
-//  VOLTAR PARA O INÍCIO
+//  VOLTAR PARA O INICIO
 function voltarInicio(arqueiro, mundo, qLinhas, qColunas){
     while(arqueiro.memoria.caminho.length > 1){
         let saiu = arqueiro.memoria.pop();
@@ -58,7 +58,7 @@ function passo(arqueiro, mundo, qLinhas, qColunas) {
     for (let v of vizinhos) {
         if (!arqueiro.memoria.prox.includes(v) && !jaVisitado(arqueiro.memoria, v)) {
             arqueiro.memoria.pushProx(v);
-            if (v.perigoW + v.perigoB >= 5) arqueiro.memoria.pushPerigo(v);
+            if (v.perigoW + v.perigoB >= 5 && !arqueiro.memoria.perigo.includes(v)) arqueiro.memoria.pushPerigo(v);
         }
     }
 
@@ -160,6 +160,23 @@ function registrarPerigoWumpus(mundo, arqueiro, blocoAtual){
     for (let v of vizinhos){
         if(!jaVisitado(arqueiro.memoria, v)){
             v.perigoW += 5;
+            if(v.perigoW >= 10 && arqueiro.flecha === true){
+                arqueiro.flecha = false;
+                if(v.wumpus === true){
+                    v.wumpus = false;
+                    console.log("AAAAAAAAAW");
+                    console.log("Wumpus Morreu 💀😃");
+                    v.perigoW = 0;
+                    let vizinhosW = getVizinhos(v, mundo);
+                    for(let vW of vizinhosW){
+                        vW.fedor = false;
+                        let vizinhosFedor = getVizinhos(vW, mundo);
+                        for(let vFedor of vizinhosFedor){
+                            vFedor.perigoW = 0;
+                        }
+                    }
+                }
+            }
         }
     }
 }

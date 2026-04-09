@@ -4,7 +4,6 @@ const Memoria = class{
         this.prox = [];
         this.visitados = [];
         this.perigo = [];
-        this.caminhoPlanejado = [];
     }
 
     push(valor) {
@@ -21,22 +20,6 @@ const Memoria = class{
 
     estaVazia() {
         return this.caminho.length === 0;
-    }
-
-    pushCaminhoPlanejado(valor) {
-        this.caminhoPlanejado.push(valor);
-    }
-
-    popCaminhoPlanejado() {
-        return this.caminhoPlanejado.pop();
-    }
-
-    topoCaminhoPlanejado() {
-        return this.caminhoPlanejado[this.caminhoPlanejado.length - 1];
-    }
-
-    estaVaziaCaminhoPlanejado() {
-        return this.caminhoPlanejado.length === 0;
     }
 
     pushProx(valor) {
