@@ -197,10 +197,10 @@ function registrarPerigoWumpus(mundo, arqueiro, blocoAtual, qLinhas, qColunas){
                     console.log("AAAAAAAAAW");
                     console.log("Wumpus Morreu 💀😃");
                     v.perigoW = 0;
-                    let vizinhosW = getVizinhos(v, mundo);
+                    let vizinhosW = getVizinhos(v, mundo, qLinhas, qColunas);
                     for(let vW of vizinhosW){
                         vW.fedor = false; //tira o fedor ao redor se matou o wumpus
-                        let vizinhosFedor = getVizinhos(vW, mundo);
+                        let vizinhosFedor = getVizinhos(vW, mundo, qLinhas, qColunas);
                         for(let vFedor of vizinhosFedor){
                             vFedor.perigoW = 0; // tira o perigo colocada ao redor dos blocos de fedor
                         }
